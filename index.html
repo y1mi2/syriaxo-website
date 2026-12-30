@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سوريا عبر التاريخ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1412; --surface:#18201d; --text:#ece7da; --muted:#a9b0a8;
+    --gold:#d4a857; --green:#2f8f6b; --line:#2c3833;
+  }
+  [data-theme="light"]{
+    --bg:#f7f3ea; --surface:#fff; --text:#1d2421; --muted:#5d665f;
+    --gold:#94691c; --green:#1f6e50; --line:#e2dbcb;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);line-height:1.9}
+  #progress{position:fixed;top:0;right:0;height:3px;width:0;background:var(--gold);z-index:20}
+  nav{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:16px;
+      padding:12px 6%;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav strong{font-family:'Amiri',serif;font-size:1.5rem;color:var(--gold);white-space:nowrap}
+  nav ul{display:flex;gap:20px;list-style:none;overflow-x:auto;white-space:nowrap}
+  nav a{color:var(--muted);text-decoration:none;font-weight:600}
+  nav a:hover{color:var(--gold)}
+  button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text);
+         border-radius:30px;padding:6px 18px;font-weight:600}
+  button.active{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+  header{min-height:80vh;display:grid;place-content:center;text-align:center;padding:40px 6%;
+         background:radial-gradient(circle at 20% 20%,color-mix(in srgb,var(--green) 30%,transparent),transparent 50%),
+                    radial-gradient(circle at 80% 80%,color-mix(in srgb,var(--gold) 22%,transparent),transparent 50%)}
+  header h1{font-family:'Amiri',serif;font-size:clamp(2.8rem,9vw,6rem);line-height:1.3}
+  header h1 span{color:var(--gold)}
+  header p{max-width:620px;margin:10px auto 28px;color:var(--muted);font-size:1.15rem}
+  .cta{display:inline-block;background:var(--gold);color:var(--bg);padding:12px 34px;border-radius:40px;text-decoration:none;font-weight:800}
+  section{padding:80px 6%;max-width:1100px;margin:auto}
+  h2{font-family:'Amiri',serif;font-size:2.4rem;text-align:center;margin-bottom:36px;color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;transition:.3s}
+  .card:hover{transform:translateY(-6px);border-color:var(--gold)}
+  .card h3{color:var(--green);margin-bottom:6px}
+  .card p{color:var(--muted)}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:40px}
+  .timeline{position:relative;padding-right:34px}
+  .timeline::before{content:"";position:absolute;right:7px;top:0;bottom:0;width:2px;background:var(--line)}
+  .event{position:relative;margin-bottom:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+  .event::before{content:"";position:absolute;right:-34px;top:28px;width:16px;height:16px;border-radius:50%;background:var(--gold);border:3px solid var(--bg)}
+  .event time{color:var(--gold);font-weight:800}
+  .event h3{margin:2px 0}
+  .event p{color:var(--muted)}
+  .event.hidden{display:none}
+  .js .event{opacity:0;transform:translateY(30px);transition:.6s}
+  .js .event.show{opacity:1;transform:none}
+  footer{text-align:center;padding:30px;border-top:1px solid var(--line);color:var(--muted)}
+  @media(max-width:600px){nav ul{display:none}}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .event,.card{transition:none}}
+  #timeline{max-width:1400px}
+  .explore{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:start}
+  .mapbox{position:sticky;top:80px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;text-align:center}
+  .mapbox h3{color:var(--gold)}
+  .mapbox small{color:var(--muted)}
+  #map{width:100%;height:auto;max-height:calc(100vh - 350px);touch-action:pan-y;cursor:grab;user-select:none;direction:rtl}
+  #map .side{fill:#1d5c45;stroke:#1d5c45;stroke-width:.6}
+  #map .base{fill:#0b241c}
+  #map .top{fill:color-mix(in srgb,var(--green) 40%,var(--surface));stroke:var(--gold);stroke-width:1.5}
+  #map .link{fill:none;stroke:var(--gold);stroke-width:1.3;opacity:.75;pointer-events:none;transition:opacity .25s}
+  #map .city{cursor:pointer;outline:none}
+  #map .city circle.dot{fill:var(--gold);stroke:var(--bg);stroke-width:1.5}
+  #map .city text{font:600 13px Cairo,sans-serif;fill:var(--text);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+  #map .hub circle.dot{fill:#e5533d}
+  #map .hub text{font-size:16px;font-weight:800}
+  #map.picking .link{opacity:0}
+  #map.picking .link.on{opacity:1;stroke-width:3}
+  #map .city.on circle.dot{stroke:var(--text);stroke-width:3}
+  #info{min-height:100px;margin:8px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:14px}
+  #info strong{color:var(--gold);font-size:1.15rem;display:block}
+  /* خريطة كبيرة بعرض الصفحة */
+  .explore{grid-template-columns:minmax(0,1fr)}
+  .mapbox{position:static;order:-1}
+    #map .city text{font-size:11px}
+  #map .hub text{font-size:13px}
+  @media(min-width:901px){
+    .mapbox{position:relative}
+    #map{max-height:calc(100vh - 100px)}
+    #info{position:absolute;right:32px;bottom:64px;width:340px;background:var(--surface);pointer-events:none}
+  }
+  @media(max-width:600px){#map .city text{font-size:17px}#map .hub text{font-size:19px}}
+  @media(max-width:900px){.explore{grid-template-columns:1fr}.mapbox{position:static;order:-1}#map{max-height:none}}
+  .navbtns{display:flex;gap:8px;white-space:nowrap}
+  dialog{margin:auto;width:min(460px,92vw);background:var(--surface);color:var(--text);border:1px solid var(--gold);border-radius:20px;padding:0}
+  dialog .inner{padding:26px}
+  dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
+  dialog h2{font-size:1.8rem;margin-bottom:12px}
+  dialog h3{color:var(--green);margin:14px 0 4px}
+  dialog ul{padding-right:20px;color:var(--muted)}
+  dialog form{text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav>
+  <strong>سوريا</strong>
+  <ul>
+    <li><a href="#home">الرئيسية</a></li>
+    <li><a href="#timeline">الخط الزمني</a></li>
+    <li><a href="#mapbox">الخريطة</a></li>
+    <li><a href="#heritage">معالم تاريخية</a></li>
+  </ul>
+  <div class="navbtns">
+    <button id="aboutBtn" aria-haspopup="dialog">التفاصيل</button>
+    <button id="theme">تبديل المظهر</button>
+  </div>
+</nav>
+
+<header id="home">
+  <h1>سوريا <span>عبر التاريخ</span></h1>
+  <p>من ممالك إيبلا وأوغاريت إلى يومنا هذا: رحلة في آلاف السنين من الحضارة والتحولات.</p>
+  <div><a class="cta" href="#timeline">ابدأ الرحلة</a></div>
+</header>
+
+<section id="timeline">
+  <h2>الخط الزمني والخريطة</h2>
+  <div class="explore">
+    <div>
+  <div class="filters">
+    <button class="active" data-filter="all">الكل</button>
+    <button data-filter="ancient">القديم</button>
+    <button data-filter="islamic">الإسلامي والعثماني</button>
+    <button data-filter="modern">الحديث والمعاصر</button>
+  </div>
+
+  <div class="timeline">
+    <article class="event" data-era="ancient"><time>الألف الثالث ق.م</time><h3>إيبلا وماري</h3><p>ازدهرت ممالك قوية، وعُثر في إيبلا على آلاف الرقم الطينية التي تكشف عن إدارة وتجارة متطورة.</p></article>
+    <article class="event" data-era="ancient"><time>القرن 14 ق.م تقريباً</time><h3>أوغاريت والأبجدية</h3><p>قدّمت مدينة أوغاريت الساحلية واحدة من أقدم الأبجديات المعروفة.</p></article>
+    <article class="event" data-era="ancient"><time>312 ق.م – 636 م</time><h3>السلوقيون والرومان والبيزنطيون</h3><p>أصبحت أنطاكية مركزاً كبيراً، ثم ضمّ الرومان سوريا عام 64 ق.م، وبرزت تدمر وملكتها زنوبيا في القرن الثالث الميلادي.</p></article>
+    <article class="event" data-era="islamic"><time>636 م</time><h3>معركة اليرموك</h3><p>انتصر المسلمون على البيزنطيين ودخلت بلاد الشام في الدولة الإسلامية.</p></article>
+    <article class="event" data-era="islamic"><time>661 – 750</time><h3>الدولة الأموية</h3><p>صارت دمشق عاصمة دولة امتدت من الأندلس إلى آسيا الوسطى، وبُني فيها الجامع الأموي.</p></article>
+    <article class="event" data-era="islamic"><time>750 – 1516</time><h3>من العباسيين إلى المماليك</h3><p>انتقلت العاصمة إلى العراق، وازدهرت حلب مع الحمدانيين، ثم جاءت الحروب الصليبية والأيوبيون بقيادة صلاح الدين، وبعدهم المماليك.</p></article>
+    <article class="event" data-era="islamic"><time>1516 – 1918</time><h3>العهد العثماني</h3><p>حكم العثمانيون البلاد نحو أربعة قرون، وكانت دمشق محطة رئيسية لقافلة الحج وحلب مركزاً تجارياً عالمياً.</p></article>
+    <article class="event" data-era="modern"><time>1920</time><h3>المملكة العربية وميسلون</h3><p>أُعلنت المملكة برئاسة الملك فيصل، ثم انتهت بعد معركة ميسلون وبدأ الانتداب الفرنسي.</p></article>
+    <article class="event" data-era="modern"><time>1925 – 1927</time><h3>الثورة السورية الكبرى</h3><p>ثورة واسعة ضد الانتداب قادها سلطان باشا الأطرش.</p></article>
+    <article class="event" data-era="modern"><time>17 نيسان 1946</time><h3>الجلاء</h3><p>خروج آخر جندي فرنسي، وهو العيد الوطني للاستقلال.</p></article>
+    <article class="event" data-era="modern"><time>1949 – 1963</time><h3>الانقلابات والوحدة</h3><p>سلسلة انقلابات عسكرية، ثم الوحدة مع مصر (1958 – 1961)، ثم وصول حزب البعث إلى الحكم عام 1963.</p></article>
+    <article class="event" data-era="modern"><time>1967 – 2000</time><h3>حكم حافظ الأسد</h3><p>احتلت إسرائيل الجولان عام 1967، وتولى حافظ الأسد الحكم عام 1970. شهدت الفترة حرب 1973 ومجزرة حماة عام 1982.</p></article>
+    <article class="event" data-era="modern"><time>2000 – 2010</time><h3>بداية حكم بشار الأسد</h3><p>ورث الحكم عن أبيه، وظهرت دعوات للإصلاح سرعان ما قُمعت.</p></article>
+    <article class="event" data-era="modern"><time>2011 – 2024</time><h3>الثورة والحرب</h3><p>بدأت باحتجاجات سلمية قوبلت بالقمع، وتحولت إلى حرب مدمرة شاركت فيها أطراف دولية، وقُتل فيها مئات الآلاف ونزح الملايين.</p></article>
+    <article class="event" data-era="modern"><time>8 كانون الأول 2024</time><h3>سقوط نظام الأسد</h3><p>دخلت فصائل المعارضة بقيادة هيئة تحرير الشام دمشق، وفرّ بشار الأسد إلى روسيا.</p></article>
+    <article class="event" data-era="modern"><time>2025</time><h3>المرحلة الانتقالية</h3><p>تولى أحمد الشرع الرئاسة وصدر إعلان دستوري، ورُفع معظم العقوبات. وشهد العام أيضاً أعمال عنف دامية في الساحل والسويداء.</p></article>
+    <article class="event" data-era="modern"><time>2026</time><h3>تحولات جديدة</h3><p>استعادت الحكومة معظم مناطق الشمال الشرقي بعد عملية عسكرية، وانعقد مجلس الشعب الانتقالي في تموز، وأعلنت قوات سوريا الديمقراطية حلّ نفسها واندماجها في الجيش في آب.</p></article>
+  </div>
+    </div>
+    <aside class="mapbox" id="mapbox">
+      <h3>خريطة سوريا ثلاثية الأبعاد</h3>
+      <small>أشّر أو المس مدينة، واسحب لتدوير الخريطة</small>
+      <svg id="map" viewBox="0 70 640 420" role="group" aria-label="خريطة مدن سوريا"></svg>
+      <div id="info" aria-live="polite"></div>
+      <button id="resetMap">إعادة ضبط الخريطة</button>
+    </aside>
+  </div>
+</section>
+
+<section id="heritage">
+  <h2>معالم تاريخية</h2>
+  <div class="grid">
+    <div class="card"><h3>دمشق القديمة</h3><p>من أقدم المدن المأهولة باستمرار في العالم، وفيها الجامع الأموي وسوق الحميدية.</p></div>
+    <div class="card"><h3>قلعة حلب</h3><p>من أكبر القلاع وأقدمها، تشرف على المدينة القديمة.</p></div>
+    <div class="card"><h3>تدمر</h3><p>مدينة القوافل في قلب البادية، تعرضت لتدمير كبير على يد تنظيم داعش عام 2015.</p></div>
+    <div class="card"><h3>قلعة الحصن</h3><p>من أشهر قلاع العصور الوسطى وأفضلها حفظاً.</p></div>
+    <div class="card"><h3>مسرح بصرى</h3><p>مسرح روماني مبني من البازلت الأسود وبحالة ممتازة.</p></div>
+  </div>
+</section>
+
+<footer>سوريا عبر التاريخ — المعلومات محدّثة حتى كانون الأول 2026</footer>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="inner">
+  <h2 id="aboutTitle">تفاصيل الموقع</h2>
+  <p><b>منشئ الموقع:</b> عمر السالم</p>
+  <p><b>اللقب:</b> يامي</p>
+  <h3>عن الموقع</h3>
+  <p>موقع تعريفي بتاريخ سوريا من أقدم الممالك إلى يومنا هذا.</p>
+  <h3>محتويات الموقع</h3>
+  <ul>
+    <li>خط زمني مع تصفية حسب العصر</li>
+    <li>خريطة ثلاثية الأبعاد للمدن وبماذا تشتهر</li>
+    <li>أبرز المعالم التاريخية</li>
+    <li>وضع فاتح ووضع داكن</li>
+  </ul>
+  <h3>التقنيات</h3>
+  <p>HTML و CSS و JavaScript</p>
+  <form method="dialog"><button>إغلاق</button></form>
+  </div>
+</dialog>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  const events = document.querySelectorAll('.event');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+  }, { threshold: 0.1 });
+  events.forEach(e => observer.observe(e));
+
+  document.querySelectorAll('[data-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelector('[data-filter].active').classList.remove('active');
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      events.forEach(e => e.classList.toggle('hidden', f !== 'all' && e.dataset.era !== f));
+    });
+  });
+
+  document.getElementById('theme').addEventListener('click', () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'light' ? '' : 'light';
+  });
+
+  addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    document.getElementById('progress').style.width = (scrollY / max * 100) + '%';
+  });
+
+  /* ===== خريطة ثلاثية الأبعاد ===== */
+  const border = [[35.757,32.744],[35.783,32.778],[35.833,32.828],[35.84,32.854],[35.837,32.865],[35.851,32.896],[35.865,32.921],[35.873,32.923],[35.887,32.945],[35.865,32.978],[35.858,32.99],[35.847,33.085],[35.847,33.098],[35.811,33.112],[35.811,33.127],[35.822,33.142],[35.833,33.161],[35.829,33.19],[35.808,33.201],[35.804,33.249],[35.775,33.266],[35.768,33.272],[35.801,33.313],[35.765,33.335],[35.786,33.343],[35.793,33.35],[35.811,33.36],[35.811,33.374],[35.815,33.379],[35.819,33.396],[35.822,33.401],[35.822,33.407],[35.844,33.419],[35.869,33.431],[35.887,33.441],[35.919,33.463],[35.934,33.493],[35.923,33.514],[35.934,33.527],[35.955,33.534],[35.981,33.534],[35.999,33.541],[36.02,33.553],[36.035,33.568],[36.038,33.586],[36.031,33.598],[36.013,33.608],[35.995,33.615],[35.981,33.618],[35.955,33.63],[35.934,33.634],[35.923,33.64],[35.927,33.662],[35.93,33.666],[35.941,33.669],[35.948,33.672],[35.948,33.683],[35.948,33.701],[35.948,33.71],[35.955,33.718],[35.973,33.732],[35.981,33.743],[35.995,33.76],[36.027,33.784],[36.042,33.806],[36.049,33.816],[36.067,33.823],[36.085,33.826],[36.103,33.833],[36.139,33.851],[36.146,33.848],[36.157,33.835],[36.164,33.83],[36.186,33.83],[36.204,33.838],[36.218,33.848],[36.233,33.853],[36.251,33.85],[36.301,33.83],[36.337,33.821],[36.359,33.824],[36.369,33.836],[36.369,33.858],[36.351,33.867],[36.312,33.872],[36.283,33.89],[36.276,33.897],[36.269,33.907],[36.269,33.911],[36.29,33.946],[36.301,33.965],[36.319,33.98],[36.359,34.01],[36.391,34.044],[36.413,34.054],[36.423,34.052],[36.445,34.046],[36.459,34.047],[36.474,34.054],[36.481,34.063],[36.481,34.074],[36.488,34.088],[36.51,34.11],[36.553,34.14],[36.575,34.174],[36.603,34.199],[36.6,34.209],[36.575,34.23],[36.567,34.245],[36.564,34.263],[36.571,34.275],[36.578,34.287],[36.582,34.301],[36.578,34.307],[36.571,34.309],[36.564,34.309],[36.557,34.311],[36.546,34.321],[36.524,34.346],[36.517,34.353],[36.517,34.361],[36.517,34.37],[36.521,34.375],[36.524,34.38],[36.528,34.387],[36.531,34.404],[36.531,34.414],[36.524,34.422],[36.51,34.432],[36.503,34.431],[36.495,34.434],[36.481,34.449],[36.463,34.456],[36.449,34.464],[36.441,34.478],[36.434,34.495],[36.42,34.498],[36.391,34.5],[36.362,34.498],[36.344,34.495],[36.341,34.493],[36.337,34.493],[36.333,34.495],[36.33,34.498],[36.319,34.513],[36.337,34.529],[36.366,34.54],[36.384,34.554],[36.387,34.569],[36.387,34.584],[36.387,34.596],[36.405,34.605],[36.42,34.6],[36.431,34.593],[36.438,34.598],[36.441,34.63],[36.416,34.623],[36.391,34.623],[36.366,34.63],[36.348,34.643],[36.323,34.679],[36.308,34.687],[36.287,34.675],[36.287,34.669],[36.283,34.648],[36.279,34.638],[36.272,34.632],[36.261,34.627],[36.2,34.625],[36.197,34.627],[36.182,34.633],[36.179,34.635],[36.171,34.633],[36.161,34.628],[36.157,34.627],[36.114,34.63],[36.089,34.632],[36.06,34.628],[36.038,34.628],[36.017,34.633],[35.999,34.645],[35.991,34.648],[35.984,34.65],[35.97,34.65],[35.966,34.669],[35.948,34.699],[35.941,34.726],[35.93,34.741],[35.93,34.75],[35.93,34.79],[35.927,34.797],[35.909,34.822],[35.905,34.833],[35.898,34.853],[35.865,34.924],[35.873,34.927],[35.873,34.932],[35.88,34.937],[35.88,34.946],[35.88,34.952],[35.873,34.957],[35.873,34.966],[35.88,34.969],[35.88,34.971],[35.876,34.971],[35.873,34.979],[35.883,34.993],[35.887,35],[35.894,35.006],[35.901,35.022],[35.898,35.037],[35.891,35.05],[35.887,35.062],[35.887,35.109],[35.894,35.121],[35.941,35.18],[35.963,35.197],[35.952,35.224],[35.916,35.288],[35.93,35.322],[35.923,35.339],[35.916,35.403],[35.919,35.418],[35.909,35.425],[35.862,35.479],[35.84,35.488],[35.829,35.493],[35.826,35.503],[35.819,35.51],[35.801,35.506],[35.786,35.503],[35.783,35.5],[35.772,35.505],[35.772,35.515],[35.775,35.53],[35.779,35.542],[35.772,35.547],[35.736,35.562],[35.739,35.567],[35.739,35.577],[35.743,35.582],[35.736,35.582],[35.725,35.576],[35.725,35.582],[35.743,35.587],[35.765,35.597],[35.779,35.613],[35.783,35.631],[35.783,35.641],[35.772,35.655],[35.772,35.668],[35.775,35.675],[35.801,35.682],[35.84,35.743],[35.84,35.748],[35.84,35.771],[35.837,35.79],[35.826,35.814],[35.811,35.836],[35.797,35.849],[35.847,35.847],[35.873,35.852],[35.88,35.866],[35.887,35.886],[35.912,35.918],[35.919,35.915],[35.941,35.918],[35.959,35.925],[35.981,35.927],[35.991,35.915],[35.991,35.903],[35.991,35.89],[35.991,35.878],[36.002,35.869],[36.02,35.866],[36.049,35.866],[36.081,35.854],[36.139,35.82],[36.157,35.822],[36.168,35.852],[36.175,35.923],[36.197,35.952],[36.229,35.96],[36.254,35.955],[36.269,35.959],[36.276,35.994],[36.297,36.001],[36.337,35.988],[36.359,35.994],[36.355,36.023],[36.359,36.167],[36.362,36.182],[36.366,36.188],[36.373,36.195],[36.377,36.205],[36.362,36.219],[36.373,36.227],[36.387,36.215],[36.398,36.209],[36.413,36.204],[36.438,36.202],[36.445,36.2],[36.452,36.2],[36.459,36.204],[36.463,36.209],[36.467,36.215],[36.47,36.222],[36.481,36.226],[36.499,36.227],[36.575,36.219],[36.593,36.219],[36.665,36.229],[36.672,36.237],[36.668,36.259],[36.665,36.275],[36.657,36.29],[36.65,36.305],[36.65,36.307],[36.636,36.317],[36.621,36.322],[36.589,36.325],[36.578,36.334],[36.582,36.334],[36.589,36.342],[36.593,36.357],[36.596,36.366],[36.593,36.374],[36.589,36.381],[36.585,36.388],[36.582,36.389],[36.564,36.396],[36.557,36.401],[36.553,36.408],[36.535,36.462],[36.531,36.479],[36.535,36.494],[36.564,36.533],[36.571,36.575],[36.571,36.621],[36.582,36.663],[36.596,36.687],[36.6,36.705],[36.6,36.725],[36.603,36.747],[36.614,36.766],[36.632,36.785],[36.643,36.803],[36.639,36.828],[36.65,36.828],[36.657,36.827],[36.661,36.827],[36.845,36.776],[36.906,36.773],[36.927,36.769],[36.945,36.763],[36.963,36.754],[36.981,36.742],[37.01,36.72],[37.017,36.707],[37.021,36.687],[37.01,36.655],[37.014,36.643],[37.032,36.629],[37.053,36.621],[37.061,36.622],[37.071,36.631],[37.086,36.644],[37.104,36.651],[37.122,36.649],[37.136,36.646],[37.158,36.644],[37.219,36.658],[37.241,36.658],[37.406,36.634],[37.446,36.634],[37.593,36.71],[37.655,36.732],[37.82,36.761],[37.979,36.82],[38.007,36.825],[38.025,36.835],[38.123,36.884],[38.191,36.906],[38.223,36.908],[38.288,36.901],[38.479,36.855],[38.529,36.833],[38.634,36.744],[38.663,36.72],[38.724,36.693],[38.796,36.687],[38.958,36.693],[38.979,36.698],[39.033,36.702],[39.185,36.66],[39.239,36.661],[39.44,36.692],[39.764,36.742],[39.98,36.806],[40.081,36.855],[40.117,36.864],[40.153,36.871],[40.189,36.884],[40.261,36.923],[40.394,36.994],[40.412,37.004],[40.434,37.011],[40.455,37.014],[40.481,37.016],[40.527,37.026],[40.661,37.085],[40.707,37.1],[40.898,37.122],[41.136,37.085],[41.179,37.07],[41.201,37.065],[41.481,37.075],[41.895,37.154],[42.011,37.176],[42.054,37.197],[42.129,37.254],[42.18,37.306],[42.194,37.313],[42.212,37.325],[42.223,37.315],[42.223,37.303],[42.223,37.293],[42.223,37.288],[42.237,37.286],[42.266,37.274],[42.273,37.276],[42.281,37.283],[42.284,37.286],[42.291,37.284],[42.295,37.279],[42.302,37.269],[42.306,37.264],[42.338,37.242],[42.345,37.24],[42.353,37.227],[42.335,37.171],[42.345,37.158],[42.356,37.153],[42.356,37.137],[42.356,37.11],[42.363,37.099],[42.371,37.088],[42.378,37.077],[42.378,37.061],[42.345,37.043],[42.281,36.994],[42.18,36.906],[41.978,36.734],[41.845,36.617],[41.816,36.6],[41.791,36.589],[41.481,36.536],[41.417,36.528],[41.384,36.516],[41.366,36.494],[41.276,36.356],[41.269,36.329],[41.237,36.077],[41.237,36.06],[41.24,36.043],[41.265,35.994],[41.345,35.857],[41.355,35.825],[41.359,35.793],[41.363,35.655],[41.359,35.624],[41.341,35.594],[41.309,35.552],[41.262,35.494],[41.251,35.464],[41.244,35.366],[41.201,35.243],[41.19,35.182],[41.193,35.158],[41.197,34.995],[41.208,34.819],[41.204,34.794],[41.197,34.768],[41.024,34.495],[40.988,34.429],[40.967,34.402],[40.938,34.387],[40.689,34.331],[40.545,34.258],[40.434,34.203],[40.322,34.147],[40.211,34.091],[40.175,34.073],[40.103,34.037],[39.991,33.981],[39.879,33.926],[39.771,33.87],[39.66,33.814],[39.548,33.76],[39.437,33.705],[39.329,33.649],[39.217,33.593],[39.105,33.537],[38.997,33.482],[38.886,33.428],[38.774,33.372],[38.529,33.244],[38.317,33.13],[38.231,33.087],[38.058,32.994],[37.928,32.926],[37.759,32.833],[37.586,32.74],[37.496,32.69],[37.417,32.648],[37.244,32.555],[37.133,32.494],[36.981,32.409],[36.819,32.317],[36.805,32.313],[36.794,32.313],[36.729,32.328],[36.708,32.328],[36.69,32.32],[36.654,32.344],[36.517,32.357],[36.481,32.36],[36.463,32.369],[36.409,32.374],[36.387,32.379],[36.373,32.386],[36.287,32.457],[36.222,32.494],[36.189,32.523],[36.179,32.528],[36.171,32.526],[36.161,32.517],[36.157,32.516],[36.15,32.516],[36.139,32.519],[36.132,32.521],[36.096,32.516],[36.081,32.516],[36.071,32.516],[36.067,32.517],[36.067,32.521],[36.06,32.533],[36.017,32.592],[36.006,32.609],[36.006,32.627],[36.009,32.644],[36.002,32.654],[35.981,32.656],[35.966,32.654],[35.955,32.658],[35.948,32.664],[35.937,32.675],[35.941,32.673],[35.945,32.678],[35.945,32.685],[35.945,32.691],[35.941,32.693],[35.927,32.693],[35.923,32.693],[35.905,32.708],[35.894,32.713],[35.79,32.734],[35.779,32.744],[35.775,32.747],[35.768,32.749],[35.765,32.747],[35.757,32.744]];
+  // [الاسم، خط الطول، خط العرض، إزاحة الاسم x، y، محاذاة، الشهرة]
+  const cities = [
+    ['دمشق',36.29,33.51,9,4,'l','العاصمة، من أقدم المدن المأهولة باستمرار. تشتهر بالجامع الأموي وسوق الحميدية والياسمين.'],
+    ['حلب',37.16,36.20,0,-10,'c','تشتهر بقلعتها وأسواقها القديمة وصابون الغار والمطبخ الحلبي والقدود الحلبية.'],
+    ['حمص',36.72,34.73,8,4,'l','تشتهر بجامع خالد بن الوليد وحلاوة الجبن، وبخفة دم أهلها.'],
+    ['حماة',36.75,35.13,8,4,'l','تشتهر بالنواعير على نهر العاصي وحلاوة الجبن.'],
+    ['اللاذقية',35.79,35.52,-8,-2,'r','الميناء الرئيسي على البحر المتوسط، وقربها آثار أوغاريت.'],
+    ['جبلة',35.93,35.36,-8,6,'r','مدينة ساحلية تشتهر بمدرجها الروماني.'],
+    ['بانياس',35.95,35.18,-8,6,'r','مدينة ساحلية فيها مصفاة نفط، وقريبة من قلعة المرقب.'],
+    ['طرطوس',35.89,34.89,-8,6,'r','ميناء ساحلي، تشتهر بمدينتها القديمة وجزيرة أرواد.'],
+    ['إدلب',36.63,35.93,-8,4,'r','تشتهر بالزيتون وزيت الزيتون.'],
+    ['معرة النعمان',36.68,35.65,8,4,'l','مدينة الشاعر أبي العلاء المعري، وتشتهر بمتحف الفسيفساء.'],
+    ['منبج',37.95,36.53,0,16,'c','مدينة تاريخية وسوق زراعي شرقي حلب.'],
+    ['عين العرب (كوباني)',38.35,36.89,0,-10,'c','مدينة حدودية عُرفت عالمياً بمقاومتها حصار داعش عامي 2014 و2015.'],
+    ['الرقة',39.01,35.95,0,-10,'c','تقع على الفرات، واتخذها هارون الرشيد مقراً له.'],
+    ['دير الزور',40.14,35.34,0,-10,'c','تشتهر بنهر الفرات وجسرها المعلق (دُمّر خلال الحرب) وحقول النفط القريبة.'],
+    ['البوكمال',40.92,34.45,-8,4,'r','مدينة حدودية مع العراق، وقربها آثار مملكة ماري.'],
+    ['الحسكة',40.75,36.50,0,16,'c','تشتهر بزراعة القمح والقطن وبتنوع سكانها.'],
+    ['القامشلي',41.22,37.05,0,-10,'c','مدينة على الحدود التركية، تشتهر بتنوعها من كرد وعرب وسريان وأرمن.'],
+    ['تدمر',38.28,34.56,0,-10,'c','مدينة الملكة زنوبيا، وآثارها مدرجة على لائحة التراث العالمي.'],
+    ['سلمية',37.05,35.01,8,2,'l','تُعرف بأنها مدينة الأدباء والشعراء، ومنها محمد الماغوط.'],
+    ['معلولا',36.55,33.84,8,-4,'l','من القرى القليلة التي ما زالت تتكلم الآرامية.'],
+    ['القنيطرة',35.82,33.13,0,18,'c','مدينة الجولان التي دُمّرت قبل انسحاب إسرائيل منها عام 1974.'],
+    ['درعا',36.10,32.62,-8,10,'r','عاصمة حوران، تشتهر بسهولها الزراعية وبانطلاق احتجاجات 2011 منها.'],
+    ['السويداء',36.57,32.71,8,10,'l','مركز جبل العرب، تشتهر بالعنب والتفاح والحجر البازلتي.'],
+    ['بصرى',36.48,32.52,8,16,'l','تشتهر بمسرحها الروماني من البازلت الأسود.']
+  ];
+
+  const svg = document.getElementById('map'), info = document.getElementById('info');
+  const NS = 'http://www.w3.org/2000/svg';
+  const add = (tag, attrs, parent = svg) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    parent.appendChild(el);
+    return el;
+  };
+
+  let yaw = 0, pitch = 0.75;           // زاوية الدوران والميلان
+  const K = Math.cos(35 * Math.PI / 180);
+  function project(lon, lat, height = 0) {
+    const x = (lon - 39.05) * K, z = lat - 34.8;
+    const rx = x * Math.cos(yaw) - z * Math.sin(yaw);
+    const rz = x * Math.sin(yaw) + z * Math.cos(yaw);
+    const y = rz * Math.cos(pitch) + height * Math.sin(pitch);
+    const depth = rz * Math.sin(pitch) - height * Math.cos(pitch);
+    const s = 92 * 14 / (14 + depth);   // منظور
+    return [320 + rx * s, 275 - y * s, depth];
+  }
+  const pts = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+
+  const base = add('polygon', {class:'base'});
+  const sidesG = add('g', {});
+  const sides = border.map(() => add('polygon', {class:'side'}, sidesG));
+  const top3d = add('polygon', {class:'top'});
+  const linksG = add('g', {}), citiesG = add('g', {});
+
+  const nodes = cities.map((c, i) => {
+    const [name, , , dx, dy, align] = c;
+    const link = i ? add('path', {class:'link'}, linksG) : null;
+    const g = add('g', {class:'city' + (i ? '' : ' hub'), tabindex:0, role:'button', 'aria-label':name}, citiesG);
+    const hit = add('circle', {r:11, fill:'transparent'}, g);
+    const dot = add('circle', {class:'dot', r:i ? 4.5 : 7}, g);
+    // في الواجهة العربية: start = يمين النقطة
+    const label = add('text', {'text-anchor': align === 'c' ? 'middle' : align === 'l' ? 'end' : 'start'}, g);
+    label.textContent = name;
+    ['pointerenter', 'focus', 'click'].forEach(ev => g.addEventListener(ev, () => select(i)));
+    g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') select(null); });
+    g.addEventListener('blur', () => select(null));
+    return {g, hit, dot, label, link, c};
+  });
+
+  function select(i) {
+    svg.classList.toggle('picking', i !== null && i !== 0);
+    nodes.forEach((n, j) => {
+      n.g.classList.toggle('on', j === i);
+      if (n.link) n.link.classList.toggle('on', j === i);
+    });
+    info.innerHTML = i === null
+      ? '<strong>اختر مدينة</strong>كل الخيوط تنطلق من دمشق. أشّر على مدينة لتعرف بماذا تشتهر.'
+      : '<strong>' + cities[i][0] + '</strong>' + cities[i][6];
+  }
+
+  function draw() {
+    const top = border.map(p => project(p[0], p[1], 0));
+    const bottom = border.map(p => project(p[0], p[1], -0.35));
+    top3d.setAttribute('points', pts(top));
+    base.setAttribute('points', pts(bottom));
+    const walls = top.map((p, i) => {
+      const j = (i + 1) % top.length;
+      return {q:[p, top[j], bottom[j], bottom[i]], d:p[2] + top[j][2]};
+    }).sort((a, b) => b.d - a.d);
+    walls.forEach((w, i) => sides[i].setAttribute('points', pts(w.q)));
+
+    const hub = cities[0], from = project(hub[1], hub[2]);
+    nodes.forEach(n => {
+      const [, lon, lat, dx, dy] = n.c;
+      const p = project(lon, lat);
+      [n.hit, n.dot].forEach(el => { el.setAttribute('cx', p[0]); el.setAttribute('cy', p[1]); });
+      n.label.setAttribute('x', p[0] + dx);
+      n.label.setAttribute('y', p[1] + dy);
+      if (n.link) {
+        const lift = Math.hypot(lon - hub[1], lat - hub[2]) * 0.3;
+        const m = project((lon + hub[1]) / 2, (lat + hub[2]) / 2, lift);
+        n.link.setAttribute('d', `M${from[0]},${from[1]} Q${m[0]},${m[1]} ${p[0]},${p[1]}`);
+      }
+    });
+  }
+
+  let drag = null;
+  svg.addEventListener('pointerdown', e => {
+    if (e.target.closest('.city')) return;
+    select(null);
+    drag = [e.clientX, e.clientY];
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return;
+    yaw = Math.max(-0.8, Math.min(0.8, yaw + (e.clientX - drag[0]) * 0.006));
+    pitch = Math.max(0.35, Math.min(1.45, pitch + (e.clientY - drag[1]) * 0.006));
+    drag = [e.clientX, e.clientY];
+    draw();
+  });
+  ['pointerup', 'pointercancel'].forEach(ev => svg.addEventListener(ev, () => drag = null));
+  document.getElementById('resetMap').addEventListener('click', () => { yaw = 0; pitch = 0.75; select(null); draw(); });
+  draw(); select(null);
+
+  const about = document.getElementById('about');
+  document.getElementById('aboutBtn').addEventListener('click', () => about.showModal());
+  about.addEventListener('click', e => { if (e.target === about) about.close(); });
+</script>
+</body>
+</html>
